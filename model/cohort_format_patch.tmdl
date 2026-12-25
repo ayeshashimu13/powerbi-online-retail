@@ -1,0 +1,9 @@
+createOrReplace
+
+	ref table DimCustomer
+
+		column CohortMonth
+			dataType: dateTime
+			formatString: mmm yyyy
+			summarizeBy: none
+			sourceColumn: CohortMonth

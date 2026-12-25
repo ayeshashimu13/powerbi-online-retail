@@ -146,6 +146,26 @@ createOrReplace
 			formatString: 0.0%
 			displayFolder: 2 Time intelligence
 
+		measure 'Net Sales Change' = IF ( NOT ISBLANK ( [Net Sales PY] ), [Net Sales] - [Net Sales PY] )
+			formatString: £#,0
+			displayFolder: 2 Time intelligence
+
+		measure 'Orders PY' = CALCULATE ( [Orders], SAMEPERIODLASTYEAR ( DimDate[Date] ) )
+			formatString: #,0
+			displayFolder: 2 Time intelligence
+
+		measure 'AOV PY' = CALCULATE ( [Average Order Value], SAMEPERIODLASTYEAR ( DimDate[Date] ) )
+			formatString: £#,0.00
+			displayFolder: 2 Time intelligence
+
+		measure 'Active Customers PY' = CALCULATE ( [Active Customers], SAMEPERIODLASTYEAR ( DimDate[Date] ) )
+			formatString: #,0
+			displayFolder: 2 Time intelligence
+
+		measure 'Return Rate PY' = CALCULATE ( [Return Rate %], SAMEPERIODLASTYEAR ( DimDate[Date] ) )
+			formatString: 0.0%
+			displayFolder: 2 Time intelligence
+
 		measure 'Net Sales TYTD' = TOTALYTD ( [Net Sales], DimDate[Date], "11-30" )
 			formatString: £#,0
 			displayFolder: 2 Time intelligence

@@ -274,6 +274,51 @@ VAR py = CALCULATE ( [Average Order Value], SAMEPERIODLASTYEAR ( DimDate[Date] )
 RETURN IF ( HASONEVALUE ( DimDate[TradingYear] ) && NOT ISBLANK ( py ), DIVIDE ( [Average Order Value] - py, py ) )
 ```
 
+### Net Sales Change
+
+Net sales this period minus the same period last year (used in the waterfall bridge).
+
+```dax
+Net Sales Change =
+IF ( NOT ISBLANK ( [Net Sales PY] ), [Net Sales] - [Net Sales PY] )
+```
+
+### Orders PY
+
+Orders for the same dates last year.
+
+```dax
+Orders PY =
+CALCULATE ( [Orders], SAMEPERIODLASTYEAR ( DimDate[Date] ) )
+```
+
+### AOV PY
+
+Average order value for the same dates last year.
+
+```dax
+AOV PY =
+CALCULATE ( [Average Order Value], SAMEPERIODLASTYEAR ( DimDate[Date] ) )
+```
+
+### Active Customers PY
+
+Buying customers for the same dates last year.
+
+```dax
+Active Customers PY =
+CALCULATE ( [Active Customers], SAMEPERIODLASTYEAR ( DimDate[Date] ) )
+```
+
+### Return Rate PY
+
+Return rate for the same dates last year.
+
+```dax
+Return Rate PY =
+CALCULATE ( [Return Rate %], SAMEPERIODLASTYEAR ( DimDate[Date] ) )
+```
+
 ### Net Sales TYTD
 
 Running total inside the trading year (December to November).

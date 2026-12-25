@@ -1,0 +1,43 @@
+createOrReplace
+
+	ref table FactSales
+
+		measure 'Selected Metric' = ```
+				SWITCH (
+				    SELECTEDVALUE ( 'Metric Picker'[Metric Picker Order], 0 ),
+				    0, [Net Sales],
+				    1, [Orders],
+				    2, [Average Order Value],
+				    3, [Active Customers],
+				    4, [Units Sold]
+				)
+				```
+			displayFolder: 7 Metric switch
+
+			formatStringDefinition = ```
+					SWITCH (
+					    SELECTEDVALUE ( 'Metric Picker'[Metric Picker Order], 0 ),
+					    0, "£#,0",
+					    2, "£#,0.00",
+					    "#,0"
+					)
+					```
+
+		measure 'Selected Metric PY' = ```
+				CALCULATE ( [Selected Metric], SAMEPERIODLASTYEAR ( DimDate[Date] ) )
+				```
+			displayFolder: 7 Metric switch
+
+			formatStringDefinition = ```
+					SWITCH (
+					    SELECTEDVALUE ( 'Metric Picker'[Metric Picker Order], 0 ),
+					    0, "£#,0",
+					    2, "£#,0.00",
+					    "#,0"
+					)
+					```
+
+		measure 'Trend Title' = ```
+				"Monthly " & LOWER ( SELECTEDVALUE ( 'Metric Picker'[Metric Picker], "net sales" ) ) & " this year vs last year (change the metric in the sidebar)"
+				```
+			displayFolder: 7 Metric switch

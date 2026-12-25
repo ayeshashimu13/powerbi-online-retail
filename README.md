@@ -122,9 +122,14 @@ Scenario Net Sales =              -- what-if
 - **Guests counted as returning customers.** A blank first-purchase date is treated as "earlier than any date". Fixed by excluding blanks and the guest key.
 - **A product ranked No. 2 behind itself.** The same sales total, added up in two different orders, differed in the last decimal place, so `RANKX` saw the product as smaller than itself. Fixed by rounding before ranking.
 
-## Report features
+## Design and interactivity
 
-KPI cards with ▲/▼ year-on-year change · trading-year slicer · Category → Product drill-down matrix · drill-through page with a back button · cohort retention heatmap and weekday × hour heatmap (conditional formatting) · RFM segmentation · what-if sliders · insight titles on every chart.
+- **Custom theme** ([model/theme_retail_teal_coral.json](model/theme_retail_teal_coral.json)): navy, teal and coral palette, rounded cards with soft shadows, light grey-blue canvas.
+- **App-style sidebar on every page**: page-navigation buttons, plus synced slicers for trading year, region, category and a **metric picker**.
+- **Metric switcher**: the trend chart on page 1 follows the picker (Net Sales, Orders, AOV, Customers, Units). It uses a field-parameter table, a `SWITCH` measure and a **dynamic format string**, so £ and plain numbers format correctly ([model/metric_picker.tmdl](model/metric_picker.tmdl), [model/metric_switch_patch.tmdl](model/metric_switch_patch.tmdl)).
+- **Waterfall bridge** of the year-on-year change by category (Kitchen & Dining +£197K, Bags +£168K; Other −£167K, Candles −£135K).
+- **Decomposition tree** on the Products page: click + to break net sales down by category, region and product.
+- KPI cards with ▲/▼ year-on-year change, Category → Product drill-down matrix, a drill-through page with a back button, cohort and weekday × hour heatmaps, RFM segments, what-if sliders, and insight titles on every chart.
 
 ## Files
 
@@ -134,7 +139,7 @@ KPI cards with ▲/▼ year-on-year change · trading-year slicer · Category �
 | `screenshots/` | One PNG per page, plus the model diagram |
 | `scripts/` | Download, cleaning, upload-split and TMDL scripts, plus the browser helper used while building |
 | `power_query/` | The Power Query (M) code for each table |
-| `model/` | `model.tmdl` (the whole model), `measures.md`, `key_findings.md` |
+| `model/` | `model.tmdl` (tables, relationships, measures), the metric-picker and metric-switch scripts, the theme JSON, `measures.md`, `key_findings.md` |
 | `docs/explain_it.md` | Plain-English walk-through of every page and measure |
 
 ## Run it yourself

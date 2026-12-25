@@ -1,0 +1,41 @@
+createOrReplace
+
+	table 'Metric Picker'
+
+		column 'Metric Picker'
+			dataType: string
+			summarizeBy: none
+			sourceColumn: [Value1]
+			sortByColumn: 'Metric Picker Order'
+
+			relatedColumnDetails
+				groupByColumn: 'Metric Picker Fields'
+
+		column 'Metric Picker Fields'
+			dataType: string
+			isHidden
+			summarizeBy: none
+			sourceColumn: [Value2]
+
+			extendedProperty ParameterMetadata =
+					{
+					  "version": 3,
+					  "kind": 2
+					}
+
+		column 'Metric Picker Order'
+			dataType: int64
+			isHidden
+			summarizeBy: none
+			sourceColumn: [Value3]
+
+		partition 'Metric Picker' = calculated
+			mode: import
+			source =
+					{
+					    ("Net Sales", NAMEOF ( 'FactSales'[Net Sales] ), 0),
+					    ("Orders", NAMEOF ( 'FactSales'[Orders] ), 1),
+					    ("Average Order Value", NAMEOF ( 'FactSales'[Average Order Value] ), 2),
+					    ("Active Customers", NAMEOF ( 'FactSales'[Active Customers] ), 3),
+					    ("Units Sold", NAMEOF ( 'FactSales'[Units Sold] ), 4)
+					}
