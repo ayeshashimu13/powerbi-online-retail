@@ -1,0 +1,753 @@
+createOrReplace
+
+	model Model
+		culture: en-US
+		defaultPowerBIDataSourceVersion: powerBI_V3
+		sourceQueryCulture: en-US
+		dataAccessOptions
+			legacyRedirects
+			returnErrorValuesAsNull
+
+		annotation __PBI_TimeIntelligenceEnabled = 0
+
+		annotation PBI_QueryOrder = ["DimDate", "DimProduct", "DimCustomer", "DimCountry", "WhatIfDiscount", "WhatIfRetention", "WhatIfVolumeLift", "FactSales"]
+
+		table DimDate
+			dataCategory: Time
+
+			column Date
+				dataType: dateTime
+				formatString: dd mmm yyyy
+				isKey
+				summarizeBy: none
+				sourceColumn: Date
+
+			column Year
+				dataType: int64
+				formatString: 0
+				summarizeBy: none
+				sourceColumn: Year
+
+			column Quarter
+				dataType: string
+				summarizeBy: none
+				sourceColumn: Quarter
+
+			column MonthNum
+				dataType: int64
+				formatString: 0
+				isHidden
+				summarizeBy: none
+				sourceColumn: MonthNum
+
+			column Month
+				dataType: string
+				sortByColumn: MonthNum
+				summarizeBy: none
+				sourceColumn: Month
+
+			column YearMonth
+				dataType: string
+				summarizeBy: none
+				sourceColumn: YearMonth
+
+			column MonthStart
+				dataType: dateTime
+				formatString: mmm yyyy
+				summarizeBy: none
+				sourceColumn: MonthStart
+
+			column TradingYear
+				dataType: string
+				summarizeBy: none
+				sourceColumn: TradingYear
+
+			column TradingMonthNum
+				dataType: int64
+				formatString: 0
+				isHidden
+				summarizeBy: none
+				sourceColumn: TradingMonthNum
+
+			column Weekday
+				dataType: string
+				sortByColumn: WeekdayNum
+				summarizeBy: none
+				sourceColumn: Weekday
+
+			column WeekdayNum
+				dataType: int64
+				formatString: 0
+				isHidden
+				summarizeBy: none
+				sourceColumn: WeekdayNum
+
+			column IsWeekend
+				dataType: int64
+				formatString: 0
+				summarizeBy: none
+				sourceColumn: IsWeekend
+
+			hierarchy Calendar
+
+				level Year
+					column: Year
+
+				level Quarter
+					column: Quarter
+
+				level Month
+					column: Month
+
+				level Date
+					column: Date
+
+			partition DimDate = m
+				mode: import
+				source =
+						let
+						    Folder = SharePoint.Contents("https://YOUR-TENANT-my.sharepoint.com/personal/YOUR_ONEDRIVE_USER", [ApiVersion = 15]){[Name = "Documents"]}[Content]{[Name = "PowerBI-OnlineRetail"]}[Content],
+						    Source = Csv.Document(Folder{[Name = "DimDate.csv"]}[Content], [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+						    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+						    Typed = Table.TransformColumnTypes(Promoted, {{"Date", type date}, {"Year", Int64.Type}, {"Quarter", type text}, {"MonthNum", Int64.Type}, {"Month", type text}, {"YearMonth", type text}, {"MonthStart", type date}, {"TradingYear", type text}, {"TradingMonthNum", Int64.Type}, {"Weekday", type text}, {"WeekdayNum", Int64.Type}, {"IsWeekend", Int64.Type}}, "en-GB")
+						in
+						    Typed
+
+		table DimProduct
+
+			column ProductKey
+				dataType: int64
+				formatString: 0
+				isHidden
+				summarizeBy: none
+				sourceColumn: ProductKey
+
+			column StockCode
+				dataType: string
+				summarizeBy: none
+				sourceColumn: StockCode
+
+			column Description
+				dataType: string
+				summarizeBy: none
+				sourceColumn: Description
+
+			column Category
+				dataType: string
+				summarizeBy: none
+				sourceColumn: Category
+
+			column MedianUnitPrice
+				dataType: double
+				formatString: £#,0.00
+				summarizeBy: none
+				sourceColumn: MedianUnitPrice
+
+			column PriceBand
+				dataType: string
+				summarizeBy: none
+				sourceColumn: PriceBand
+
+			hierarchy Product
+
+				level Category
+					column: Category
+
+				level Description
+					column: Description
+
+			partition DimProduct = m
+				mode: import
+				source =
+						let
+						    Folder = SharePoint.Contents("https://YOUR-TENANT-my.sharepoint.com/personal/YOUR_ONEDRIVE_USER", [ApiVersion = 15]){[Name = "Documents"]}[Content]{[Name = "PowerBI-OnlineRetail"]}[Content],
+						    Source = Csv.Document(Folder{[Name = "DimProduct.csv"]}[Content], [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+						    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+						    Typed = Table.TransformColumnTypes(Promoted, {{"ProductKey", Int64.Type}, {"StockCode", type text}, {"Description", type text}, {"Category", type text}, {"MedianUnitPrice", type number}, {"PriceBand", type text}}, "en-GB")
+						in
+						    Typed
+
+		table DimCustomer
+
+			column CustomerKey
+				dataType: int64
+				formatString: 0
+				isHidden
+				summarizeBy: none
+				sourceColumn: CustomerKey
+
+			column CustomerID
+				dataType: string
+				summarizeBy: none
+				sourceColumn: CustomerID
+
+			column HomeCountry
+				dataType: string
+				dataCategory: Country
+				summarizeBy: none
+				sourceColumn: HomeCountry
+
+			column FirstPurchaseDate
+				dataType: dateTime
+				formatString: dd mmm yyyy
+				summarizeBy: none
+				sourceColumn: FirstPurchaseDate
+
+			column CohortMonth
+				dataType: dateTime
+				formatString: yyyy-mm
+				summarizeBy: none
+				sourceColumn: CohortMonth
+
+			column LastPurchase
+				dataType: dateTime
+				formatString: dd mmm yyyy
+				summarizeBy: none
+				sourceColumn: LastPurchase
+
+			column Orders
+				dataType: int64
+				formatString: #,0
+				summarizeBy: none
+				sourceColumn: Orders
+
+			column GrossSales
+				dataType: double
+				formatString: £#,0
+				summarizeBy: none
+				sourceColumn: GrossSales
+
+			column RecencyDays
+				dataType: int64
+				formatString: #,0
+				summarizeBy: none
+				sourceColumn: RecencyDays
+
+			column R
+				dataType: int64
+				formatString: 0
+				summarizeBy: none
+				sourceColumn: R
+
+			column F
+				dataType: int64
+				formatString: 0
+				summarizeBy: none
+				sourceColumn: F
+
+			column M
+				dataType: int64
+				formatString: 0
+				summarizeBy: none
+				sourceColumn: M
+
+			column RFMSegment
+				dataType: string
+				summarizeBy: none
+				sourceColumn: RFMSegment
+
+			partition DimCustomer = m
+				mode: import
+				source =
+						let
+						    Folder = SharePoint.Contents("https://YOUR-TENANT-my.sharepoint.com/personal/YOUR_ONEDRIVE_USER", [ApiVersion = 15]){[Name = "Documents"]}[Content]{[Name = "PowerBI-OnlineRetail"]}[Content],
+						    Source = Csv.Document(Folder{[Name = "DimCustomer.csv"]}[Content], [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+						    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+						    Typed = Table.TransformColumnTypes(Promoted, {{"CustomerKey", Int64.Type}, {"CustomerID", type text}, {"HomeCountry", type text}, {"FirstPurchaseDate", type date}, {"CohortMonth", type date}, {"LastPurchase", type date}, {"Orders", Int64.Type}, {"GrossSales", type number}, {"RecencyDays", Int64.Type}, {"R", Int64.Type}, {"F", Int64.Type}, {"M", Int64.Type}, {"RFMSegment", type text}}, "en-GB")
+						in
+						    Typed
+
+		table DimCountry
+
+			column CountryKey
+				dataType: int64
+				formatString: 0
+				isHidden
+				summarizeBy: none
+				sourceColumn: CountryKey
+
+			column Country
+				dataType: string
+				dataCategory: Country
+				summarizeBy: none
+				sourceColumn: Country
+
+			column Region
+				dataType: string
+				summarizeBy: none
+				sourceColumn: Region
+
+			hierarchy Geography
+
+				level Region
+					column: Region
+
+				level Country
+					column: Country
+
+			partition DimCountry = m
+				mode: import
+				source =
+						let
+						    Folder = SharePoint.Contents("https://YOUR-TENANT-my.sharepoint.com/personal/YOUR_ONEDRIVE_USER", [ApiVersion = 15]){[Name = "Documents"]}[Content]{[Name = "PowerBI-OnlineRetail"]}[Content],
+						    Source = Csv.Document(Folder{[Name = "DimCountry.csv"]}[Content], [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+						    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+						    Typed = Table.TransformColumnTypes(Promoted, {{"CountryKey", Int64.Type}, {"Country", type text}, {"Region", type text}}, "en-GB")
+						in
+						    Typed
+
+		table WhatIfDiscount
+
+			column DiscountPct
+				dataType: double
+				formatString: 0%
+				summarizeBy: none
+				sourceColumn: DiscountPct
+
+			partition WhatIfDiscount = m
+				mode: import
+				source =
+						let
+						    Folder = SharePoint.Contents("https://YOUR-TENANT-my.sharepoint.com/personal/YOUR_ONEDRIVE_USER", [ApiVersion = 15]){[Name = "Documents"]}[Content]{[Name = "PowerBI-OnlineRetail"]}[Content],
+						    Source = Csv.Document(Folder{[Name = "WhatIfDiscount.csv"]}[Content], [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+						    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+						    Typed = Table.TransformColumnTypes(Promoted, {{"DiscountPct", type number}}, "en-GB")
+						in
+						    Typed
+
+		table WhatIfRetention
+
+			column RetentionUpliftPct
+				dataType: double
+				formatString: 0%
+				summarizeBy: none
+				sourceColumn: RetentionUpliftPct
+
+			partition WhatIfRetention = m
+				mode: import
+				source =
+						let
+						    Folder = SharePoint.Contents("https://YOUR-TENANT-my.sharepoint.com/personal/YOUR_ONEDRIVE_USER", [ApiVersion = 15]){[Name = "Documents"]}[Content]{[Name = "PowerBI-OnlineRetail"]}[Content],
+						    Source = Csv.Document(Folder{[Name = "WhatIfRetention.csv"]}[Content], [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+						    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+						    Typed = Table.TransformColumnTypes(Promoted, {{"RetentionUpliftPct", type number}}, "en-GB")
+						in
+						    Typed
+
+		table WhatIfVolumeLift
+
+			column VolumeLiftPerDiscountPoint
+				dataType: double
+				formatString: 0.00
+				summarizeBy: none
+				sourceColumn: VolumeLiftPerDiscountPoint
+
+			partition WhatIfVolumeLift = m
+				mode: import
+				source =
+						let
+						    Folder = SharePoint.Contents("https://YOUR-TENANT-my.sharepoint.com/personal/YOUR_ONEDRIVE_USER", [ApiVersion = 15]){[Name = "Documents"]}[Content]{[Name = "PowerBI-OnlineRetail"]}[Content],
+						    Source = Csv.Document(Folder{[Name = "WhatIfVolumeLift.csv"]}[Content], [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+						    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+						    Typed = Table.TransformColumnTypes(Promoted, {{"VolumeLiftPerDiscountPoint", type number}}, "en-GB")
+						in
+						    Typed
+
+		table FactSales
+
+			measure 'Selected Product' = SELECTEDVALUE ( DimProduct[Description], "Several products" )
+				formatString: General
+				displayFolder: 0 KPI cards
+
+			measure 'Product Rank · of all' = ```
+					VAR r = RANKX ( ALL ( DimProduct[Description] ), ROUND ( [Net Sales], 0 ), ROUND ( [Net Sales], 0 ), DESC, DENSE )
+					VAR n = CALCULATE ( [Products Sold], ALL ( DimProduct ) )
+					RETURN IF ( HASONEVALUE ( DimProduct[Description] ), "No. " & r & " of " & FORMAT ( n, "#,0" ) )
+					```
+				formatString: General
+				displayFolder: 0 KPI cards
+
+			measure 'Scenario Net Sales (£)' = FORMAT ( [Scenario Net Sales], "£#,0" )
+				formatString: General
+				displayFolder: 0 KPI cards
+
+			measure 'Discount Impact (£)' = FORMAT ( [Discount Revenue Impact], "+£#,0;-£#,0;£0" )
+				formatString: General
+				displayFolder: 0 KPI cards
+
+			measure 'Retention Upside (£)' = FORMAT ( [Retention Upside], "+£#,0" )
+				formatString: General
+				displayFolder: 0 KPI cards
+
+			measure 'New Customers (count)' = FORMAT ( [New Customers], "#,0" )
+				formatString: General
+				displayFolder: 0 KPI cards
+
+			measure 'At-Risk Lifetime Sales (£)' = FORMAT ( [At-Risk Lifetime Sales] / 1000000, "£0.00" ) & "M"
+				formatString: General
+				displayFolder: 0 KPI cards
+
+			measure 'Products Sold (count)' = FORMAT ( [Products Sold], "#,0" )
+				formatString: General
+				displayFolder: 0 KPI cards
+
+			measure 'Units Sold (count)' = FORMAT ( [Units Sold], "#,0" )
+				formatString: General
+				displayFolder: 0 KPI cards
+
+			measure 'Returns Value (£)' = FORMAT ( [Returns Value], "£#,0" )
+				formatString: General
+				displayFolder: 0 KPI cards
+
+			measure 'Net Sales · YoY' = ```
+					VAR y = [Net Sales YoY %]
+					VAR arrow = IF ( ISBLANK ( y ), "", IF ( y >= 0, "  ▲ ", "  ▼ " ) & FORMAT ( ABS ( y ), "0.0%" ) & " YoY" )
+					RETURN FORMAT ( [Net Sales] / 1000000, "£0.00" ) & "M" & arrow
+					```
+				formatString: General
+				displayFolder: 0 KPI cards
+
+			measure 'Orders · YoY' = ```
+					VAR y = [Orders YoY %]
+					VAR arrow = IF ( ISBLANK ( y ), "", IF ( y >= 0, "  ▲ ", "  ▼ " ) & FORMAT ( ABS ( y ), "0.0%" ) & " YoY" )
+					RETURN FORMAT ( [Orders], "#,0" ) & arrow
+					```
+				formatString: General
+				displayFolder: 0 KPI cards
+
+			measure 'Avg Order Value · YoY' = ```
+					VAR y = [AOV YoY %]
+					VAR arrow = IF ( ISBLANK ( y ), "", IF ( y >= 0, "  ▲ ", "  ▼ " ) & FORMAT ( ABS ( y ), "0.0%" ) & " YoY" )
+					RETURN FORMAT ( [Average Order Value], "£#,0.00" ) & arrow
+					```
+				formatString: General
+				displayFolder: 0 KPI cards
+
+			measure 'Customers · YoY' = ```
+					VAR y = [Active Customers YoY %]
+					VAR arrow = IF ( ISBLANK ( y ), "", IF ( y >= 0, "  ▲ ", "  ▼ " ) & FORMAT ( ABS ( y ), "0.0%" ) & " YoY" )
+					RETURN FORMAT ( [Active Customers], "#,0" ) & arrow
+					```
+				formatString: General
+				displayFolder: 0 KPI cards
+
+			measure 'Return Rate · vs PY' = ```
+					VAR py = CALCULATE ( [Return Rate %], SAMEPERIODLASTYEAR ( DimDate[Date] ) )
+					RETURN FORMAT ( [Return Rate %], "0.0%" ) & IF ( HASONEVALUE ( DimDate[TradingYear] ) && NOT ISBLANK ( py ), "  (last year " & FORMAT ( py, "0.0%" ) & ")" )
+					```
+				formatString: General
+				displayFolder: 0 KPI cards
+
+			measure 'Gross Sales' = CALCULATE ( SUM ( FactSales[Revenue] ), FactSales[IsReturn] = 0 )
+				formatString: £#,0
+				displayFolder: 1 Sales
+
+			measure 'Returns Value' = - CALCULATE ( SUM ( FactSales[Revenue] ), FactSales[IsReturn] = 1 )
+				formatString: £#,0
+				displayFolder: 1 Sales
+
+			measure 'Net Sales' = [Gross Sales] - [Returns Value]
+				formatString: £#,0
+				displayFolder: 1 Sales
+
+			measure 'Return Rate %' = DIVIDE ( [Returns Value], [Gross Sales] )
+				formatString: 0.0%
+				displayFolder: 1 Sales
+
+			measure Orders = CALCULATE ( DISTINCTCOUNT ( FactSales[Invoice] ), FactSales[IsReturn] = 0 )
+				formatString: #,0
+				displayFolder: 1 Sales
+
+			measure 'Units Sold' = CALCULATE ( SUM ( FactSales[Quantity] ), FactSales[IsReturn] = 0 )
+				formatString: #,0
+				displayFolder: 1 Sales
+
+			measure 'Average Order Value' = DIVIDE ( [Gross Sales], [Orders] )
+				formatString: £#,0.00
+				displayFolder: 1 Sales
+
+			measure 'Guest Sales %' = DIVIDE ( CALCULATE ( [Gross Sales], FactSales[CustomerKey] = 0 ), [Gross Sales] )
+				formatString: 0.0%
+				displayFolder: 1 Sales
+
+			measure 'Net Sales PY' = CALCULATE ( [Net Sales], SAMEPERIODLASTYEAR ( DimDate[Date] ) )
+				formatString: £#,0
+				displayFolder: 2 Time intelligence
+
+			measure 'Net Sales YoY %' = IF ( HASONEVALUE ( DimDate[TradingYear] ) && NOT ISBLANK ( [Net Sales PY] ), DIVIDE ( [Net Sales] - [Net Sales PY], [Net Sales PY] ) )
+				formatString: 0.0%
+				displayFolder: 2 Time intelligence
+
+			measure 'Orders YoY %' = ```
+					VAR py = CALCULATE ( [Orders], SAMEPERIODLASTYEAR ( DimDate[Date] ) )
+					RETURN IF ( HASONEVALUE ( DimDate[TradingYear] ) && NOT ISBLANK ( py ), DIVIDE ( [Orders] - py, py ) )
+					```
+				formatString: 0.0%
+				displayFolder: 2 Time intelligence
+
+			measure 'Active Customers YoY %' = ```
+					VAR py = CALCULATE ( [Active Customers], SAMEPERIODLASTYEAR ( DimDate[Date] ) )
+					RETURN IF ( HASONEVALUE ( DimDate[TradingYear] ) && NOT ISBLANK ( py ), DIVIDE ( [Active Customers] - py, py ) )
+					```
+				formatString: 0.0%
+				displayFolder: 2 Time intelligence
+
+			measure 'AOV YoY %' = ```
+					VAR py = CALCULATE ( [Average Order Value], SAMEPERIODLASTYEAR ( DimDate[Date] ) )
+					RETURN IF ( HASONEVALUE ( DimDate[TradingYear] ) && NOT ISBLANK ( py ), DIVIDE ( [Average Order Value] - py, py ) )
+					```
+				formatString: 0.0%
+				displayFolder: 2 Time intelligence
+
+			measure 'Net Sales TYTD' = TOTALYTD ( [Net Sales], DimDate[Date], "11-30" )
+				formatString: £#,0
+				displayFolder: 2 Time intelligence
+
+			measure 'Net Sales Running Total' = CALCULATE ( [Net Sales], FILTER ( ALLSELECTED ( DimDate[Date] ), DimDate[Date] <= MAX ( DimDate[Date] ) ) )
+				formatString: £#,0
+				displayFolder: 2 Time intelligence
+
+			measure 'Net Sales Rolling 3M' = CALCULATE ( [Net Sales], DATESINPERIOD ( DimDate[Date], MAX ( DimDate[Date] ), -3, MONTH ) )
+				formatString: £#,0
+				displayFolder: 2 Time intelligence
+
+			measure 'Net Sales MoM %' = ```
+					VAR pm = CALCULATE ( [Net Sales], DATEADD ( DimDate[Date], -1, MONTH ) )
+					RETURN DIVIDE ( [Net Sales] - pm, pm )
+					```
+				formatString: 0.0%
+				displayFolder: 2 Time intelligence
+
+			measure '% of Net Sales' = DIVIDE ( [Net Sales], CALCULATE ( [Net Sales], ALLSELECTED ( DimProduct ) ) )
+				formatString: 0.0%
+				displayFolder: 3 Products
+
+			measure 'Product Rank' = IF ( HASONEVALUE ( DimProduct[Description] ), RANKX ( ALLSELECTED ( DimProduct[Description] ), ROUND ( [Net Sales], 0 ), ROUND ( [Net Sales], 0 ), DESC, DENSE ) )
+				formatString: 0
+				displayFolder: 3 Products
+
+			measure 'Products Sold' = CALCULATE ( DISTINCTCOUNT ( FactSales[ProductKey] ), FactSales[IsReturn] = 0 )
+				formatString: #,0
+				displayFolder: 3 Products
+
+			measure 'Top 20% Products Share %' = ```
+					VAR prods = ADDCOLUMNS ( FILTER ( VALUES ( DimProduct[ProductKey] ), [Net Sales] > 0 ), "@s", [Net Sales] )
+					VAR topProds = TOPN ( ROUNDUP ( COUNTROWS ( prods ) * 0.2, 0 ), prods, [@s], DESC )
+					RETURN DIVIDE ( SUMX ( topProds, [@s] ), SUMX ( prods, [@s] ) )
+					```
+				formatString: 0.0%
+				displayFolder: 3 Products
+
+			measure 'Active Customers' = CALCULATE ( DISTINCTCOUNT ( FactSales[CustomerKey] ), FactSales[IsReturn] = 0, FactSales[CustomerKey] <> 0 )
+				formatString: #,0
+				displayFolder: 4 Customers
+
+			measure 'Sales per Customer' = DIVIDE ( CALCULATE ( [Gross Sales], FactSales[CustomerKey] <> 0 ), [Active Customers] )
+				formatString: £#,0
+				displayFolder: 4 Customers
+
+			measure 'New Customers' = ```
+					VAR minD = MIN ( DimDate[Date] )
+					VAR maxD = MAX ( DimDate[Date] )
+					RETURN CALCULATE ( COUNTROWS ( DimCustomer ), DimCustomer[FirstPurchaseDate] >= minD, DimCustomer[FirstPurchaseDate] <= maxD )
+					```
+				formatString: #,0
+				displayFolder: 4 Customers
+
+			measure 'Returning Customers' = ```
+					VAR minD = MIN ( DimDate[Date] )
+					RETURN CALCULATE ( [Active Customers], KEEPFILTERS ( DimCustomer[FirstPurchaseDate] < minD && NOT ISBLANK ( DimCustomer[FirstPurchaseDate] ) ) )
+					```
+				formatString: #,0
+				displayFolder: 4 Customers
+
+			measure 'Returning Customer Sales' = ```
+					VAR minD = MIN ( DimDate[Date] )
+					RETURN CALCULATE ( [Net Sales], KEEPFILTERS ( DimCustomer[FirstPurchaseDate] < minD && NOT ISBLANK ( DimCustomer[FirstPurchaseDate] ) ) )
+					```
+				formatString: £#,0
+				displayFolder: 4 Customers
+
+			measure 'Repeat Purchase Rate %' = ```
+					VAR active = FILTER ( VALUES ( FactSales[CustomerKey] ), FactSales[CustomerKey] <> 0 && CALCULATE ( [Orders] ) >= 1 )
+					RETURN DIVIDE ( COUNTROWS ( FILTER ( active, CALCULATE ( [Orders] ) >= 2 ) ), COUNTROWS ( active ) )
+					```
+				formatString: 0.0%
+				displayFolder: 4 Customers
+
+			measure 'Customers in Segment' = CALCULATE ( COUNTROWS ( DimCustomer ), KEEPFILTERS ( DimCustomer[CustomerKey] <> 0 ), KEEPFILTERS ( DimCustomer[RFMSegment] <> "Returns only" ) )
+				formatString: #,0
+				displayFolder: 4 Customers
+
+			measure 'At-Risk Customers' = CALCULATE ( [Customers in Segment], DimCustomer[RFMSegment] = "At Risk (big spenders)" )
+				formatString: #,0
+				displayFolder: 4 Customers
+
+			measure 'At-Risk Lifetime Sales' = CALCULATE ( [Gross Sales], DimCustomer[RFMSegment] = "At Risk (big spenders)", REMOVEFILTERS ( DimDate ) )
+				formatString: £#,0
+				displayFolder: 4 Customers
+
+			measure 'Avg Recency Days' = AVERAGE ( DimCustomer[RecencyDays] )
+				formatString: #,0
+				displayFolder: 4 Customers
+
+			measure 'Lifetime Gross Sales' = CALCULATE ( [Gross Sales], REMOVEFILTERS ( DimDate ) )
+				formatString: £#,0
+				displayFolder: 4 Customers
+
+			measure 'Lifetime Sales Share %' = DIVIDE ( CALCULATE ( [Lifetime Gross Sales], KEEPFILTERS ( DimCustomer[CustomerKey] <> 0 ) ), CALCULATE ( [Lifetime Gross Sales], REMOVEFILTERS ( DimCustomer ), DimCustomer[CustomerKey] <> 0 ) )
+				formatString: 0.0%
+				displayFolder: 4 Customers
+
+			measure 'Cohort Size' = CALCULATE ( [Active Customers], FactSales[MonthsSinceFirst] = 0, REMOVEFILTERS ( DimDate ) )
+				formatString: #,0
+				displayFolder: 5 Cohorts
+
+			measure 'Retained Customers' = CALCULATE ( [Active Customers], REMOVEFILTERS ( DimDate ) )
+				formatString: #,0
+				displayFolder: 5 Cohorts
+
+			measure 'Retention %' = DIVIDE ( [Retained Customers], [Cohort Size] )
+				formatString: 0.0%
+				displayFolder: 5 Cohorts
+
+			measure 'Month-3 Retention %' = CALCULATE ( [Retention %], FactSales[MonthsSinceFirst] = 3, DimCustomer[CohortMonth] >= DATE ( 2010, 1, 1 ), DimCustomer[CohortMonth] <= DATE ( 2011, 8, 1 ) )
+				formatString: 0.0%
+				displayFolder: 5 Cohorts
+
+			measure 'Discount % Selected' = COALESCE ( MAX ( WhatIfDiscount[DiscountPct] ), 0.1 )
+				formatString: 0%
+				displayFolder: 6 What-if
+
+			measure 'Volume Lift Selected' = COALESCE ( MAX ( WhatIfVolumeLift[VolumeLiftPerDiscountPoint] ), 1 )
+				formatString: 0.00
+				displayFolder: 6 What-if
+
+			measure 'Scenario Unit Change %' = [Discount % Selected] * [Volume Lift Selected]
+				formatString: 0.0%
+				displayFolder: 6 What-if
+
+			measure 'Scenario Net Sales' = [Net Sales] * ( 1 - [Discount % Selected] ) * ( 1 + [Scenario Unit Change %] )
+				formatString: £#,0
+				displayFolder: 6 What-if
+
+			measure 'Discount Revenue Impact' = [Scenario Net Sales] - [Net Sales]
+				formatString: £#,0
+				displayFolder: 6 What-if
+
+			measure 'Break-even Volume Increase %' = DIVIDE ( 1, 1 - [Discount % Selected] ) - 1
+				formatString: 0.0%
+				displayFolder: 6 What-if
+
+			measure 'Retention Uplift Selected' = COALESCE ( MAX ( WhatIfRetention[RetentionUpliftPct] ), 0.05 )
+				formatString: 0%
+				displayFolder: 6 What-if
+
+			measure 'Retention Upside' = [Returning Customer Sales] * [Retention Uplift Selected]
+				formatString: £#,0
+				displayFolder: 6 What-if
+
+			column Invoice
+				dataType: string
+				summarizeBy: none
+				sourceColumn: Invoice
+
+			column Date
+				dataType: dateTime
+				formatString: dd mmm yyyy
+				isHidden
+				summarizeBy: none
+				sourceColumn: Date
+
+			column Hour
+				dataType: int64
+				formatString: 0
+				summarizeBy: none
+				sourceColumn: Hour
+
+			column ProductKey
+				dataType: int64
+				formatString: 0
+				isHidden
+				summarizeBy: none
+				sourceColumn: ProductKey
+
+			column CustomerKey
+				dataType: int64
+				formatString: 0
+				isHidden
+				summarizeBy: none
+				sourceColumn: CustomerKey
+
+			column CountryKey
+				dataType: int64
+				formatString: 0
+				isHidden
+				summarizeBy: none
+				sourceColumn: CountryKey
+
+			column IsReturn
+				dataType: int64
+				formatString: 0
+				isHidden
+				summarizeBy: none
+				sourceColumn: IsReturn
+
+			column MonthsSinceFirst
+				dataType: int64
+				formatString: 0
+				summarizeBy: none
+				sourceColumn: MonthsSinceFirst
+
+			column Quantity
+				dataType: int64
+				formatString: #,0
+				isHidden
+				summarizeBy: none
+				sourceColumn: Quantity
+
+			column UnitPrice
+				dataType: double
+				formatString: £#,0.00
+				isHidden
+				summarizeBy: none
+				sourceColumn: UnitPrice
+
+			column Revenue
+				dataType: double
+				formatString: £#,0.00
+				isHidden
+				summarizeBy: none
+				sourceColumn: Revenue
+
+			partition FactSales = m
+				mode: import
+				source =
+						let
+						    Folder = SharePoint.Contents("https://YOUR-TENANT-my.sharepoint.com/personal/YOUR_ONEDRIVE_USER", [ApiVersion = 15]){[Name = "Documents"]}[Content]{[Name = "PowerBI-OnlineRetail"]}[Content],
+						    LoadPart = (n as number) as table =>
+						        Table.PromoteHeaders(
+						            Csv.Document(Folder{[Name = "FactSales_part" & Number.ToText(n) & ".csv"]}[Content],
+						                [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+						            [PromoteAllScalars = true]),
+						    Combined = Table.Combine(List.Transform({1..6}, LoadPart)),
+						    Typed = Table.TransformColumnTypes(Combined, {{"Invoice", type text}, {"Date", type date}, {"Hour", Int64.Type}, {"ProductKey", Int64.Type}, {"CustomerKey", Int64.Type}, {"CountryKey", Int64.Type}, {"IsReturn", Int64.Type}, {"MonthsSinceFirst", Int64.Type}, {"Quantity", Int64.Type}, {"UnitPrice", type number}, {"Revenue", type number}}, "en-GB")
+						in
+						    Typed
+
+		relationship Sales_Date
+			fromColumn: FactSales.Date
+			toColumn: DimDate.Date
+
+		relationship Sales_Product
+			fromColumn: FactSales.ProductKey
+			toColumn: DimProduct.ProductKey
+
+		relationship Sales_Customer
+			fromColumn: FactSales.CustomerKey
+			toColumn: DimCustomer.CustomerKey
+
+		relationship Sales_Country
+			fromColumn: FactSales.CountryKey
+			toColumn: DimCountry.CountryKey
+

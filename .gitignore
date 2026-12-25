@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+.DS_Store
+# raw and generated data: rebuild with scripts/01 and 02 (about 270 MB)
+data/
+# report file with data: kept locally, not published (it embeds a private OneDrive path)
+*.pbix
+docs/cv_bullets.md
