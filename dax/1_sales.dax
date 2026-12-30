@@ -1,0 +1,42 @@
+// Display folder: 1 Sales
+// 8 measures on table FactSales
+
+// Money from all sales lines, before returns.
+// Format: £#,0
+[Gross Sales] =
+    CALCULATE ( SUM ( FactSales[Revenue] ), FactSales[IsReturn] = 0 )
+
+// Money given back for returned items (shown as a positive number).
+// Format: £#,0
+[Returns Value] =
+    - CALCULATE ( SUM ( FactSales[Revenue] ), FactSales[IsReturn] = 1 )
+
+// Sales after returns: what the shop keeps.
+// Format: £#,0
+[Net Sales] =
+    [Gross Sales] - [Returns Value]
+
+// Share of sales money that came back as returns.
+// Format: 0.0%
+[Return Rate %] =
+    DIVIDE ( [Returns Value], [Gross Sales] )
+
+// Number of sales invoices.
+// Format: #,0
+[Orders] =
+    CALCULATE ( DISTINCTCOUNT ( FactSales[Invoice] ), FactSales[IsReturn] = 0 )
+
+// Number of items sold.
+// Format: #,0
+[Units Sold] =
+    CALCULATE ( SUM ( FactSales[Quantity] ), FactSales[IsReturn] = 0 )
+
+// Average money per order.
+// Format: £#,0.00
+[Average Order Value] =
+    DIVIDE ( [Gross Sales], [Orders] )
+
+// Share of sales with no customer ID on the invoice.
+// Format: 0.0%
+[Guest Sales %] =
+    DIVIDE ( CALCULATE ( [Gross Sales], FactSales[CustomerKey] = 0 ), [Gross Sales] )

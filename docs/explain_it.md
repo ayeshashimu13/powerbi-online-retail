@@ -12,7 +12,7 @@ It's like a shoebox full of a year of till receipts.
 
 **The solution:** I sorted the receipts into neat piles and built a dashboard with five pages. Each page answers one question.
 
-**How:** Python cleans the data. Power Query loads it into Power BI. DAX measures do the maths. Each chart title says what the chart shows.
+**How:** a Jupyter notebook cleans the data. Power Query loads it into Power BI. DAX measures do the maths. Each chart title says what the chart shows.
 
 > Say it like this: "I took one million real sales lines from a UK online gift shop and built a five-page Power BI report. It shows that sales only grew because customers spent more per order, that few new customers come back, and what a discount would really cost."
 

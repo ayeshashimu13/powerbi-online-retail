@@ -28,4 +28,4 @@ Caveats:
 - The data starts on 1 Dec 2009, so customers who bought before then look "new" in Dec 2009.
   The Dec 2009 cohort is left out of the retention KPIs.
 - No cost data: the discount what-if works on revenue, not profit.
-- Categories come from keyword rules on product names (scripts/02_build_star_schema.py); 901 of 4,720 products fall in "Other".
+- Categories come from keyword rules on product names (data_prep.ipynb, step 2); 901 of 4,720 products fall in "Other".

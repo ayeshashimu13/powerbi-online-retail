@@ -1,0 +1,76 @@
+// Display folder: 2 Time intelligence
+// 14 measures on table FactSales
+
+// Net sales for the same dates one year earlier.
+// Format: £#,0
+[Net Sales PY] =
+    CALCULATE ( [Net Sales], SAMEPERIODLASTYEAR ( DimDate[Date] ) )
+
+// Growth against the same period last year.
+// Format: 0.0%
+[Net Sales YoY %] =
+    IF ( HASONEVALUE ( DimDate[TradingYear] ) && NOT ISBLANK ( [Net Sales PY] ), DIVIDE ( [Net Sales] - [Net Sales PY], [Net Sales PY] ) )
+
+// Growth in orders against last year.
+// Format: 0.0%
+[Orders YoY %] =
+    VAR py = CALCULATE ( [Orders], SAMEPERIODLASTYEAR ( DimDate[Date] ) )
+    RETURN IF ( HASONEVALUE ( DimDate[TradingYear] ) && NOT ISBLANK ( py ), DIVIDE ( [Orders] - py, py ) )
+
+// Growth in buying customers against last year.
+// Format: 0.0%
+[Active Customers YoY %] =
+    VAR py = CALCULATE ( [Active Customers], SAMEPERIODLASTYEAR ( DimDate[Date] ) )
+    RETURN IF ( HASONEVALUE ( DimDate[TradingYear] ) && NOT ISBLANK ( py ), DIVIDE ( [Active Customers] - py, py ) )
+
+// Change in average order value against last year.
+// Format: 0.0%
+[AOV YoY %] =
+    VAR py = CALCULATE ( [Average Order Value], SAMEPERIODLASTYEAR ( DimDate[Date] ) )
+    RETURN IF ( HASONEVALUE ( DimDate[TradingYear] ) && NOT ISBLANK ( py ), DIVIDE ( [Average Order Value] - py, py ) )
+
+// Net sales this period minus the same period last year (used in the waterfall bridge).
+// Format: £#,0
+[Net Sales Change] =
+    IF ( NOT ISBLANK ( [Net Sales PY] ), [Net Sales] - [Net Sales PY] )
+
+// Orders for the same dates last year.
+// Format: #,0
+[Orders PY] =
+    CALCULATE ( [Orders], SAMEPERIODLASTYEAR ( DimDate[Date] ) )
+
+// Average order value for the same dates last year.
+// Format: £#,0.00
+[AOV PY] =
+    CALCULATE ( [Average Order Value], SAMEPERIODLASTYEAR ( DimDate[Date] ) )
+
+// Buying customers for the same dates last year.
+// Format: #,0
+[Active Customers PY] =
+    CALCULATE ( [Active Customers], SAMEPERIODLASTYEAR ( DimDate[Date] ) )
+
+// Return rate for the same dates last year.
+// Format: 0.0%
+[Return Rate PY] =
+    CALCULATE ( [Return Rate %], SAMEPERIODLASTYEAR ( DimDate[Date] ) )
+
+// Running total inside the trading year (December to November).
+// Format: £#,0
+[Net Sales TYTD] =
+    TOTALYTD ( [Net Sales], DimDate[Date], "11-30" )
+
+// Running total across all selected dates.
+// Format: £#,0
+[Net Sales Running Total] =
+    CALCULATE ( [Net Sales], FILTER ( ALLSELECTED ( DimDate[Date] ), DimDate[Date] <= MAX ( DimDate[Date] ) ) )
+
+// Net sales of the last three months up to this point.
+// Format: £#,0
+[Net Sales Rolling 3M] =
+    CALCULATE ( [Net Sales], DATESINPERIOD ( DimDate[Date], MAX ( DimDate[Date] ), -3, MONTH ) )
+
+// Change against the month before.
+// Format: 0.0%
+[Net Sales MoM %] =
+    VAR pm = CALCULATE ( [Net Sales], DATEADD ( DimDate[Date], -1, MONTH ) )
+    RETURN DIVIDE ( [Net Sales] - pm, pm )

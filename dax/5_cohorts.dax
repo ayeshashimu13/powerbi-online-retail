@@ -1,0 +1,22 @@
+// Display folder: 5 Cohorts
+// 4 measures on table FactSales
+
+// Customers who made their first purchase in the cohort month.
+// Format: #,0
+[Cohort Size] =
+    CALCULATE ( [Active Customers], FactSales[MonthsSinceFirst] = 0, REMOVEFILTERS ( DimDate ) )
+
+// Cohort customers who bought again N months later.
+// Format: #,0
+[Retained Customers] =
+    CALCULATE ( [Active Customers], REMOVEFILTERS ( DimDate ) )
+
+// Share of a cohort still buying N months after the first purchase.
+// Format: 0.0%
+[Retention %] =
+    DIVIDE ( [Retained Customers], [Cohort Size] )
+
+// Share of new customers (Jan 2010 - Aug 2011 cohorts) who bought again in month 3.
+// Format: 0.0%
+[Month-3 Retention %] =
+    CALCULATE ( [Retention %], FactSales[MonthsSinceFirst] = 3, DimCustomer[CohortMonth] >= DATE ( 2010, 1, 1 ), DimCustomer[CohortMonth] <= DATE ( 2011, 8, 1 ) )

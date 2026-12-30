@@ -1,0 +1,9 @@
+// Calculated table 'Metric Picker' (field parameter for the metric switch)
+'Metric Picker' =
+{
+    ("Net Sales", NAMEOF ( 'FactSales'[Net Sales] ), 0),
+    ("Orders", NAMEOF ( 'FactSales'[Orders] ), 1),
+    ("Average Order Value", NAMEOF ( 'FactSales'[Average Order Value] ), 2),
+    ("Active Customers", NAMEOF ( 'FactSales'[Active Customers] ), 3),
+    ("Units Sold", NAMEOF ( 'FactSales'[Units Sold] ), 4)
+}

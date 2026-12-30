@@ -46,18 +46,16 @@ All numbers come from the DAX measures. The main ones were checked again in pand
 
 ```
 UCI zip (1,067,371 lines)
-  -> scripts/01_download_raw.py         download the public file
-  -> scripts/02_build_star_schema.py    clean + build the star schema (pandas)
-  -> scripts/03_split_for_upload.py     split the fact table into 6 files under 9 MB
+  -> data_prep.ipynb                    download, clean, build the star schema, split for upload
   -> OneDrive folder                    the CSVs Power BI reads
-  -> power_query/*.m                    Power Query (M) loads and types each table
-  -> model/model.tmdl                   tables, relationships and 60 DAX measures as code
+  -> power_query/*.pq                   Power Query (M) loads and types each table
+  -> model/*.tmdl + dax/*.dax           tables, relationships and 68 DAX measures as code
   -> Power BI report (5 pages)          built in the Power BI web editor
 ```
 
 **Built without Power BI Desktop.** Desktop only runs on Windows and I use a Mac, so everything was done in the Power BI service in the browser:
 Power Query Online for the data, the web modelling editor's **TMDL view** for the model and measures, the **DAX query view** to test measures, and the web report editor for the pages.
-The whole semantic model is kept as code in [model/model.tmdl](model/model.tmdl). `scripts/04_build_tmdl.py` writes it, so the model can be rebuilt by pasting one script.
+The whole semantic model is kept as code: [model/model.tmdl](model/model.tmdl) (tables, relationships, measures) can be pasted into the TMDL view to rebuild the model, and every measure is also in readable [`dax/`](dax/) files, one per display folder.
 
 ### Cleaning rules (logged in data/model/cleaning_log.txt)
 
@@ -87,7 +85,7 @@ All relationships are many-to-one, filtering one way from each dimension to the 
 
 ## DAX measures
 
-There are 60 measures in display folders. 45 are analysis measures and 15 format numbers as text for the KPI cards. Full list with plain-English meanings: [model/measures.md](model/measures.md). Some highlights:
+There are 68 measures in display folders: 50 analysis measures, 15 that format numbers as text for the KPI cards and 3 for the metric switch. All of them are in [`dax/`](dax/). Full list with plain-English meanings: [model/measures.md](model/measures.md). Some highlights:
 
 ```dax
 Net Sales YoY % =
@@ -137,8 +135,9 @@ Scenario Net Sales =              -- what-if
 |---|---|
 | `exports/Online_Retail_Performance_Report.pdf` | All five pages as a PDF |
 | `screenshots/` | One PNG per page, plus the model diagram |
-| `scripts/` | Download, cleaning, upload-split and TMDL scripts, plus the browser helper used while building |
-| `power_query/` | The Power Query (M) code for each table |
+| `data_prep.ipynb` | Download, cleaning and star-schema build, with the row count after every rule |
+| `power_query/` | The Power Query (M) code for each table (`.pq`) |
+| `dax/` | All 68 DAX measures plus the metric-picker table, one file per display folder |
 | `model/` | `model.tmdl` (tables, relationships, measures), the metric-picker and metric-switch scripts, the theme JSON, `measures.md`, `key_findings.md` |
 | `docs/explain_it.md` | Plain-English walk-through of every page and measure |
 
@@ -146,11 +145,10 @@ Scenario Net Sales =              -- what-if
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-.venv/bin/python scripts/01_download_raw.py
-.venv/bin/python scripts/02_build_star_schema.py
+.venv/bin/jupyter nbconvert --execute --to notebook --inplace data_prep.ipynb
 ```
 
-Then upload the CSVs (`scripts/03_split_for_upload.py` makes upload-sized parts) to a OneDrive folder called `PowerBI-OnlineRetail`, put your OneDrive address in place of `YOUR-TENANT` / `YOUR_ONEDRIVE_USER` in `power_query/*.m`, and paste `model/model.tmdl` into a semantic model's TMDL view in Power BI. The .pbix file is available on request.
+Then upload the CSVs (the notebook's last step makes upload-sized parts) to a OneDrive folder called `PowerBI-OnlineRetail`, put your OneDrive address in place of `YOUR-TENANT` / `YOUR_ONEDRIVE_USER` in `power_query/*.pq`, and paste `model/model.tmdl` into a semantic model's TMDL view in Power BI. The .pbix file is available on request.
 
 ## Limits
 

@@ -1,0 +1,88 @@
+// Display folder: 0 KPI cards
+// 15 measures on table FactSales
+
+// Card text: the product picked on the drill-through page.
+// Format: General
+[Selected Product] =
+    SELECTEDVALUE ( DimProduct[Description], "Several products" )
+
+// Card text: where the selected product ranks among all products sold.
+// Format: General
+[Product Rank · of all] =
+    VAR r = RANKX ( ALL ( DimProduct[Description] ), ROUND ( [Net Sales], 0 ), ROUND ( [Net Sales], 0 ), DESC, DENSE )
+    VAR n = CALCULATE ( [Products Sold], ALL ( DimProduct ) )
+    RETURN IF ( HASONEVALUE ( DimProduct[Description] ), "No. " & r & " of " & FORMAT ( n, "#,0" ) )
+
+// Card text: net sales under the chosen discount scenario.
+// Format: General
+[Scenario Net Sales (£)] =
+    FORMAT ( [Scenario Net Sales], "£#,0" )
+
+// Card text: gain or loss from the discount scenario.
+// Format: General
+[Discount Impact (£)] =
+    FORMAT ( [Discount Revenue Impact], "+£#,0;-£#,0;£0" )
+
+// Card text: extra sales from the retention scenario.
+// Format: General
+[Retention Upside (£)] =
+    FORMAT ( [Retention Upside], "+£#,0" )
+
+// Card text: new customers as an exact number.
+// Format: General
+[New Customers (count)] =
+    FORMAT ( [New Customers], "#,0" )
+
+// Card text: at-risk lifetime sales in £ millions.
+// Format: General
+[At-Risk Lifetime Sales (£)] =
+    FORMAT ( [At-Risk Lifetime Sales] / 1000000, "£0.00" ) & "M"
+
+// Card text: products sold as an exact number.
+// Format: General
+[Products Sold (count)] =
+    FORMAT ( [Products Sold], "#,0" )
+
+// Card text: units sold as an exact number.
+// Format: General
+[Units Sold (count)] =
+    FORMAT ( [Units Sold], "#,0" )
+
+// Card text: returns value in pounds.
+// Format: General
+[Returns Value (£)] =
+    FORMAT ( [Returns Value], "£#,0" )
+
+// Card text: net sales with the change against last year.
+// Format: General
+[Net Sales · YoY] =
+    VAR y = [Net Sales YoY %]
+    VAR arrow = IF ( ISBLANK ( y ), "", IF ( y >= 0, "  ▲ ", "  ▼ " ) & FORMAT ( ABS ( y ), "0.0%" ) & " YoY" )
+    RETURN FORMAT ( [Net Sales] / 1000000, "£0.00" ) & "M" & arrow
+
+// Card text: orders with the change against last year.
+// Format: General
+[Orders · YoY] =
+    VAR y = [Orders YoY %]
+    VAR arrow = IF ( ISBLANK ( y ), "", IF ( y >= 0, "  ▲ ", "  ▼ " ) & FORMAT ( ABS ( y ), "0.0%" ) & " YoY" )
+    RETURN FORMAT ( [Orders], "#,0" ) & arrow
+
+// Card text: average order value with the change against last year.
+// Format: General
+[Avg Order Value · YoY] =
+    VAR y = [AOV YoY %]
+    VAR arrow = IF ( ISBLANK ( y ), "", IF ( y >= 0, "  ▲ ", "  ▼ " ) & FORMAT ( ABS ( y ), "0.0%" ) & " YoY" )
+    RETURN FORMAT ( [Average Order Value], "£#,0.00" ) & arrow
+
+// Card text: buying customers with the change against last year.
+// Format: General
+[Customers · YoY] =
+    VAR y = [Active Customers YoY %]
+    VAR arrow = IF ( ISBLANK ( y ), "", IF ( y >= 0, "  ▲ ", "  ▼ " ) & FORMAT ( ABS ( y ), "0.0%" ) & " YoY" )
+    RETURN FORMAT ( [Active Customers], "#,0" ) & arrow
+
+// Card text: return rate next to last year's rate.
+// Format: General
+[Return Rate · vs PY] =
+    VAR py = CALCULATE ( [Return Rate %], SAMEPERIODLASTYEAR ( DimDate[Date] ) )
+    RETURN FORMAT ( [Return Rate %], "0.0%" ) & IF ( HASONEVALUE ( DimDate[TradingYear] ) && NOT ISBLANK ( py ), "  (last year " & FORMAT ( py, "0.0%" ) & ")" )

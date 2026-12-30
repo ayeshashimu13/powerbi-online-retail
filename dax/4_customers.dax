@@ -1,0 +1,67 @@
+// Display folder: 4 Customers
+// 12 measures on table FactSales
+
+// Customers with an ID who bought in the period.
+// Format: #,0
+[Active Customers] =
+    CALCULATE ( DISTINCTCOUNT ( FactSales[CustomerKey] ), FactSales[IsReturn] = 0, FactSales[CustomerKey] <> 0 )
+
+// Average gross sales per known customer.
+// Format: £#,0
+[Sales per Customer] =
+    DIVIDE ( CALCULATE ( [Gross Sales], FactSales[CustomerKey] <> 0 ), [Active Customers] )
+
+// Customers whose first purchase falls in the period.
+// Format: #,0
+[New Customers] =
+    VAR minD = MIN ( DimDate[Date] )
+    VAR maxD = MAX ( DimDate[Date] )
+    RETURN CALCULATE ( COUNTROWS ( DimCustomer ), DimCustomer[FirstPurchaseDate] >= minD, DimCustomer[FirstPurchaseDate] <= maxD )
+
+// Buying customers who had bought before the period started.
+// Format: #,0
+[Returning Customers] =
+    VAR minD = MIN ( DimDate[Date] )
+    RETURN CALCULATE ( [Active Customers], KEEPFILTERS ( DimCustomer[FirstPurchaseDate] < minD && NOT ISBLANK ( DimCustomer[FirstPurchaseDate] ) ) )
+
+// Net sales from returning customers.
+// Format: £#,0
+[Returning Customer Sales] =
+    VAR minD = MIN ( DimDate[Date] )
+    RETURN CALCULATE ( [Net Sales], KEEPFILTERS ( DimCustomer[FirstPurchaseDate] < minD && NOT ISBLANK ( DimCustomer[FirstPurchaseDate] ) ) )
+
+// Share of buying customers who ordered two or more times in the period.
+// Format: 0.0%
+[Repeat Purchase Rate %] =
+    VAR active = FILTER ( VALUES ( FactSales[CustomerKey] ), FactSales[CustomerKey] <> 0 && CALCULATE ( [Orders] ) >= 1 )
+    RETURN DIVIDE ( COUNTROWS ( FILTER ( active, CALCULATE ( [Orders] ) >= 2 ) ), COUNTROWS ( active ) )
+
+// Number of known customers (used with the RFM segment).
+// Format: #,0
+[Customers in Segment] =
+    CALCULATE ( COUNTROWS ( DimCustomer ), KEEPFILTERS ( DimCustomer[CustomerKey] <> 0 ), KEEPFILTERS ( DimCustomer[RFMSegment] <> "Returns only" ) )
+
+// Frequent buyers who have not bought for a long time.
+// Format: #,0
+[At-Risk Customers] =
+    CALCULATE ( [Customers in Segment], DimCustomer[RFMSegment] = "At Risk (big spenders)" )
+
+// All-time sales of the at-risk group: what is at stake.
+// Format: £#,0
+[At-Risk Lifetime Sales] =
+    CALCULATE ( [Gross Sales], DimCustomer[RFMSegment] = "At Risk (big spenders)", REMOVEFILTERS ( DimDate ) )
+
+// Average days since a customer last bought (at 1 Dec 2011).
+// Format: #,0
+[Avg Recency Days] =
+    AVERAGE ( DimCustomer[RecencyDays] )
+
+// All-time gross sales, ignoring the date filter (used with RFM segments).
+// Format: £#,0
+[Lifetime Gross Sales] =
+    CALCULATE ( [Gross Sales], REMOVEFILTERS ( DimDate ) )
+
+// Share of all known-customer sales that this group made.
+// Format: 0.0%
+[Lifetime Sales Share %] =
+    DIVIDE ( CALCULATE ( [Lifetime Gross Sales], KEEPFILTERS ( DimCustomer[CustomerKey] <> 0 ) ), CALCULATE ( [Lifetime Gross Sales], REMOVEFILTERS ( DimCustomer ), DimCustomer[CustomerKey] <> 0 ) )

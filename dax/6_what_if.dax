@@ -1,0 +1,42 @@
+// Display folder: 6 What-if
+// 8 measures on table FactSales
+
+// The discount chosen on the slider (the slider's upper value; 10% if empty).
+// Format: 0%
+[Discount % Selected] =
+    COALESCE ( MAX ( WhatIfDiscount[DiscountPct] ), 0.1 )
+
+// Extra % units sold for each 1 point of discount (chosen on the slider).
+// Format: 0.00
+[Volume Lift Selected] =
+    COALESCE ( MAX ( WhatIfVolumeLift[VolumeLiftPerDiscountPoint] ), 1 )
+
+// How many more units the scenario assumes.
+// Format: 0.0%
+[Scenario Unit Change %] =
+    [Discount % Selected] * [Volume Lift Selected]
+
+// Net sales if prices drop by the discount and volume rises by the lift.
+// Format: £#,0
+[Scenario Net Sales] =
+    [Net Sales] * ( 1 - [Discount % Selected] ) * ( 1 + [Scenario Unit Change %] )
+
+// Gain or loss in sales money from the discount scenario.
+// Format: £#,0
+[Discount Revenue Impact] =
+    [Scenario Net Sales] - [Net Sales]
+
+// How much more must be sold just to keep revenue the same.
+// Format: 0.0%
+[Break-even Volume Increase %] =
+    DIVIDE ( 1, 1 - [Discount % Selected] ) - 1
+
+// The retention improvement chosen on the slider (default 5%).
+// Format: 0%
+[Retention Uplift Selected] =
+    COALESCE ( MAX ( WhatIfRetention[RetentionUpliftPct] ), 0.05 )
+
+// Extra sales if returning-customer sales grew by the chosen %.
+// Format: £#,0
+[Retention Upside] =
+    [Returning Customer Sales] * [Retention Uplift Selected]

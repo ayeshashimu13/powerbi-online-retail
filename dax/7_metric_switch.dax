@@ -1,0 +1,21 @@
+// Display folder: 7 Metric switch
+// 3 measures on table FactSales
+
+// Format: dynamic (see formatStringDefinition)
+[Selected Metric] =
+    SWITCH (
+        SELECTEDVALUE ( 'Metric Picker'[Metric Picker Order], 0 ),
+        0, [Net Sales],
+        1, [Orders],
+        2, [Average Order Value],
+        3, [Active Customers],
+        4, [Units Sold]
+    )
+
+// Format: dynamic (see formatStringDefinition)
+[Selected Metric PY] =
+    CALCULATE ( [Selected Metric], SAMEPERIODLASTYEAR ( DimDate[Date] ) )
+
+// Format: dynamic (see formatStringDefinition)
+[Trend Title] =
+    "Monthly " & LOWER ( SELECTEDVALUE ( 'Metric Picker'[Metric Picker], "net sales" ) ) & " this year vs last year (change the metric in the sidebar)"

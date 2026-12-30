@@ -1,0 +1,24 @@
+// Display folder: 3 Products
+// 4 measures on table FactSales
+
+// This item's share of all net sales in view.
+// Format: 0.0%
+[% of Net Sales] =
+    DIVIDE ( [Net Sales], CALCULATE ( [Net Sales], ALLSELECTED ( DimProduct ) ) )
+
+// Rank of a product by net sales (1 = best).
+// Format: 0
+[Product Rank] =
+    IF ( HASONEVALUE ( DimProduct[Description] ), RANKX ( ALLSELECTED ( DimProduct[Description] ), ROUND ( [Net Sales], 0 ), ROUND ( [Net Sales], 0 ), DESC, DENSE ) )
+
+// How many different products sold.
+// Format: #,0
+[Products Sold] =
+    CALCULATE ( DISTINCTCOUNT ( FactSales[ProductKey] ), FactSales[IsReturn] = 0 )
+
+// Share of net sales made by the best-selling 20% of products (Pareto check).
+// Format: 0.0%
+[Top 20% Products Share %] =
+    VAR prods = ADDCOLUMNS ( FILTER ( VALUES ( DimProduct[ProductKey] ), [Net Sales] > 0 ), "@s", [Net Sales] )
+    VAR topProds = TOPN ( ROUNDUP ( COUNTROWS ( prods ) * 0.2, 0 ), prods, [@s], DESC )
+    RETURN DIVIDE ( SUMX ( topProds, [@s] ), SUMX ( prods, [@s] ) )
